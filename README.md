@@ -1,100 +1,55 @@
-# Personal Finance Management Bot - @T7C
+# Finance Manager Bot
 
-## Overview
+[![CI](https://github.com/tanbaycu/finance-manager-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/tanbaycu/finance-manager-bot/actions/workflows/ci.yml)
+[![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Finance-Manager-Bot** is a Telegram bot for personal finance management. It helps users track expenses, record incomes, set saving goals, and generate financial reports and statistics. Manage your finances easily via Telegram with real-time updates.
+> **Telegram bot for personal finance tracking with strict per-user isolation, net savings goal tracking, category tags, period statistics, and CSV export.**
+
+---
 
 ## Features
 
-- **Add Expenses**: Record and categorize your expenses.
-- **Add Income**: Track your income and its source.
-- **Generate Report**: Get a summary of your expenses and incomes.
-- **Set Saving Goals**: Define your saving goals and track progress.
-- **View Saving Goal Report**: Check your saving goal progress.
-- **View Statistics**: Analyze your financial data over a specified period.
-- **Reset Data**: Clear all stored data.
+- **Per-User Isolation**: Every Telegram `userId` has an isolated ledger inside atomic JSON storage (`data/finance_data.json`), with automatic migration from legacy v1 flat files.
+- **Net Savings Goal Accuracy**: `/goalreport` computes true net savings (`max(0, totalIncome - totalExpense)`) rather than raw income alone.
+- **Category Tags & CSV Export**: Tag entries with `#category` (e.g., `/expense 12.5 #food Lunch`) and export personal ledgers via `/export`.
+- **Zero Heavy Date Dependencies**: Uses native Node.js `Intl`, `Date`, and built-in `node:test`.
 
-## Installation
+---
 
-1. **Clone the repository**:
+## Quickstart
 
-    ```bash
-    git clone https://github.com/tanbaycu/finance-manager-bot.git
-    cd finance-manager-bot
-    ```
+```bash
+git clone https://github.com/tanbaycu/finance-manager-bot.git
+cd finance-manager-bot
+npm install
+cp .env.example .env
+# Add BOT_TOKEN to .env
+npm start
+```
 
-2. **Install dependencies**:
-
-    Ensure you have Node.js and npm installed. Then run:
-
-    ```bash
-    npm install
-    ```
-
-3. **Set up your bot token**:
-
-    Replace `"YOUR_BOT_TOKEN"` in the `bot.js` file with your actual Telegram bot token.
-
-    ```javascript
-    const bot = new Telegraf("YOUR_BOT_TOKEN");
-    ```
-
-4. **Configure admin user ID**:
-
-    Set the `ADMIN_USER_ID` in the `bot.js` file to the Telegram user ID of the admin:
-
-    ```javascript
-    const ADMIN_USER_ID = 123456789; // Replace with your Telegram user ID
-    ```
-
-5. **Set up database connection**:
-
-    If you want to use a MySQL database, update the database configuration in `bot.js` with your database credentials:
-
-    ```javascript
-    const db = mysql.createConnection({
-      host: "localhost",
-      user: "your-username",
-      password: "your-password",
-      database: "your-database"
-    });
-    ```
-
-6. **Run the bot**:
-
-    ```bash
-    node bot.js
-    ```
-
-## Configuration
-
-- **Data Storage**: The bot uses a `finance_data.json` file to store expenses, incomes, and saving goals. Ensure this file exists in the root directory if you're not using a database.
+---
 
 ## Commands
 
-- `/start` - Welcome message and instructions.
-- `/help` - List available commands and their usage.
-- `/expense <amount> <description>` - Add an expense.
-- `/income <amount> <description>` - Add an income.
-- `/report` - Generate a financial report.
-- `/reset` - Clear all recorded data.
-- `/goal <amount>` - Set a saving goal.
-- `/goalreport` - View the current saving goal report.
-- `/statistics <start_date> <end_date>` - View financial statistics for a specified date range.
+| Command | Description |
+| --- | --- |
+| `/expense <amount> [#tag] <desc>` | Record an expense |
+| `/income <amount> [#tag] <desc>` | Record an income |
+| `/report` | Summary of recent transactions & net balance |
+| `/goal <amount>` | Set a net saving target |
+| `/goalreport` | View real net savings progress |
+| `/statistics <YYYY-MM-DD> <YYYY-MM-DD>` | Date-range summary + category breakdown |
+| `/export` | Download transactions as CSV |
+| `/reset` | Clear only your own data |
 
-## Example Usage
+---
 
-- **Add an Expense**: `/expense 50 Dinner`
-- **Add an Income**: `/income 200 Salary`
-- **Generate Report**: `/report`
-- **Set Saving Goal**: `/goal 1000`
-- **View Saving Goal Report**: `/goalreport`
-- **View Statistics**: `/statistics 2024-01-01 2024-07-31`
+## Testing
 
-## License
+```bash
+npm run check
+npm test
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-For any questions or suggestions, please contact [tranminhtan4953@gmail.com](mailto:tranminhtan4953@gmail.com).
+Licensed under the [MIT License](LICENSE). See [SECURITY.md](SECURITY.md) for security notes.
